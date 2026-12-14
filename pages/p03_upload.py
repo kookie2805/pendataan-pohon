@@ -1,6 +1,7 @@
 """Halaman 3: Upload & Import Foto (Prioritas: Direct Local Folder Access untuk 20.000+ foto)."""
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
 import pandas as pd
@@ -41,10 +42,20 @@ def render(project_id: int) -> None:
     # -------------------------------------------------------------------------
     with tab_folder:
         st.subheader("Direct Local Folder Access & Recursive Scanning")
-        st.info(
-            "Foto tetap berada di lokasi asli komputer Anda (referensi path lokal). "
-            "Aplikasi hanya membuat thumbnail ringan sehingga aman untuk puluhan ribu foto."
-        )
+        is_windows = sys.platform == "win32"
+        if not is_windows:
+            st.warning(
+                "Anda sedang menjalankan aplikasi di **Server Cloud (Linux)**. "
+                "Server cloud tidak dapat membaca folder lokal di komputer Windows Anda (`D:\\...`). "
+                "Untuk mengunggah banyak foto atau satu folder sekaligus di versi cloud:\n"
+                "- Gunakan tab **📦 Import ZIP**: klik kanan folder foto Anda di Windows → **Compress to ZIP** → upload di tab Import ZIP (nama subfolder jalan/sisi tetap terdeteksi otomatis).\n"
+                "- Atau gunakan tab **🖼️ Upload Foto** dan pilih banyak foto sekaligus (`Ctrl + A`)."
+            )
+        else:
+            st.info(
+                "Foto tetap berada di lokasi asli komputer Anda (referensi path lokal). "
+                "Aplikasi hanya membuat thumbnail ringan sehingga aman untuk puluhan ribu foto."
+            )
 
         default_sample = BASE_DIR / "foto_pohon"
         if "local_folder_path" not in st.session_state:
@@ -56,13 +67,15 @@ def render(project_id: int) -> None:
         with col_btn:
             st.write("")
             st.write("")
-            if st.button("📁 Pilih Folder (Explorer)", use_container_width=True):
+            if st.button("📁 Pilih Folder (Explorer)", use_container_width=True, disabled=not is_windows):
                 picked = open_windows_folder_picker(
                     initial_dir=st.session_state.get("local_folder_path") or str(BASE_DIR)
                 )
                 if picked:
                     st.session_state["local_folder_path"] = picked
                     st.rerun()
+                else:
+                    st.warning("Tidak ada folder yang dipilih atau dialog Explorer dibatalkan.")
 
         with col_path:
             folder_input = st.text_input(
