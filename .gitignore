@@ -1,0 +1,36 @@
+# Python & Virtual Environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment & Secrets
+.env
+
+# Local Database, Data, Logs, Exports
+database/*.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
+data/original_photos/*
+data/thumbnails/*
+data/temp/*
+data/exports/*
+data/backups/*
+!data/original_photos/.gitkeep
+!data/thumbnails/.gitkeep
+!data/exports/.gitkeep
+!data/backups/.gitkeep
+logs/*.log
+!logs/.gitkeep
+
+# Sample survey photos
+foto_pohon/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
